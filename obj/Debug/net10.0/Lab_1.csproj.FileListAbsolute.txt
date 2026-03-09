@@ -1,0 +1,14 @@
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\bin\Debug\net10.0\Lab_1.exe
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\bin\Debug\net10.0\Lab_1.deps.json
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\bin\Debug\net10.0\Lab_1.runtimeconfig.json
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\bin\Debug\net10.0\Lab_1.dll
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\bin\Debug\net10.0\Lab_1.pdb
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.GeneratedMSBuildEditorConfig.editorconfig
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.AssemblyInfoInputs.cache
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.AssemblyInfo.cs
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.csproj.CoreCompileInputs.cache
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.dll
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\refint\Lab_1.dll
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.pdb
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\Lab_1.genruntimeconfig.cache
+D:\Проекти на C#\Платформи корпоративних інформаційних систем\Lab_1\obj\Debug\net10.0\ref\Lab_1.dll
