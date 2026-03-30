@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Lab_1
 {
@@ -6,146 +8,80 @@ namespace Lab_1
     {
         static void Main()
         {
-                    Console.WriteLine(
-            "Enter number of rows and columns in one line.\n" +
-            "Use any of these separators: space, comma or semicolon.");
+            var collection = new MagazineCollection();
+            collection.AddDefaults();
+            collection.AddMagazines(
+                new Magazine("Daily Tech", Frequency.Weekly, DateTime.Today.AddDays(-7), 30000,
+                    new List<Person> { new Person("Ivan", "Ivanov", new DateTime(1978, 2, 2)) },
+                    new List<Article> { new Article(new Person("Anna", "Petrova", new DateTime(1990, 3, 3)), "Cloud Computing", 4.2) }),
+                new Magazine("Eco Monthly", Frequency.Monthly, DateTime.Today.AddMonths(-1), 20000,
+                    new List<Person> { new Person("Oleg", "Smirnov", new DateTime(1982, 4, 4)) },
+                    new List<Article> { new Article(new Person("Lena", "Kovalenko", new DateTime(1993, 5, 5)), "Sustainable Energy", 4.7) })
+            );
 
-            string? input = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(input))
-                return;
+            Console.WriteLine("=== MagazineCollection full info ===");
+            Console.WriteLine(collection.ToString());
 
-            string[] parts = input.Split(new char[] { ' ', ',', ';', '\t' },
-                                    StringSplitOptions.RemoveEmptyEntries);
+            Console.WriteLine("=== MagazineCollection short info ===");
+            Console.WriteLine(collection.ToShortString());
 
-            int nRows = Convert.ToInt32(parts[0]);
-            int nCols = Convert.ToInt32(parts[1]);
+            Console.WriteLine("=== Sort by name ===");
+            collection.SortByName();
+            Console.WriteLine(collection.ToShortString());
 
-            int total = nRows * nCols;
+            Console.WriteLine("=== Sort by issue date ===");
+            collection.SortByIssueDate();
+            Console.WriteLine(collection.ToShortString());
 
-            var mag= new Magazine();
-            Console.WriteLine(mag.ToShortString());
+            Console.WriteLine("=== Sort by circulation ===");
+            collection.SortByCirculation();
+            Console.WriteLine(collection.ToShortString());
 
-            Console.WriteLine($"Weekly index: {mag[Frequency.Weekly]}");
-            Console.WriteLine($"Monthly index: {mag[Frequency.Monthly]}");
-            Console.WriteLine($"Yearly index: {mag[Frequency.Yearly]}");
+            Console.WriteLine($"Max average article rating: {collection.MaxAverageRating:F2}");
 
-            mag = new Magazine
-            {
-                Name = "Tech Today",
-                Periodicity = Frequency.Monthly,
-                IssueDate = DateTime.Now,
-                Circulation = 50000,
-                Editors = new System.Collections.ArrayList(),
-                Articles = new System.Collections.ArrayList()
-            };
-            Console.WriteLine(mag.ToString());
+            Console.WriteLine("Monthly magazines:");
+            foreach (var m in collection.MonthlyMagazines)
+                Console.WriteLine(m.ToShortString());
 
-            var a1 = new Article(new Person("John","Doe", new DateTime(1990,1,1)), "AI Revolution", 4.5);
-            var a2 = new Article(new Person("Jane","Smith", new DateTime(1985,5,5)), "Deep Learning", 3.8);
-            mag.AddArticles(a1, a2);
+            Console.WriteLine("=== Rating >= 4.0 group ===");
+            foreach (var m in collection.RatingGroup(4.0))
+                Console.WriteLine(m.ToShortString());
 
-            var edition1 = new Edition("Tech Today", DateTime.Today, 50000);
-            var edition2 = new Edition("Tech Today", DateTime.Today, 50000);
+            var testCollections = new TestCollections(200000);
 
-            Console.WriteLine($"edition1 == edition2 (reference): {ReferenceEquals(edition1, edition2)}");
-            Console.WriteLine($"edition1.Equals(edition2) (value): {edition1.Equals(edition2)}");
-            
-            Console.WriteLine($"hash1: {edition1.GetHashCode()}, hash2: {edition2.GetHashCode()}");
+            var firstEdition = testCollections.Editions.First();
+            var middleEdition = testCollections.Editions.ElementAt(testCollections.Count / 2);
+            var lastEdition = testCollections.Editions.Last();
+            var missingEdition = new Edition("Missing", DateTime.MinValue, 0);
 
-            try
-            {
-                var badEdition = new Edition("Bad", DateTime.Today, -1);
-            }
-            catch (ArgumentOutOfRangeException ex)
-            {
-                Console.WriteLine($"Error: {ex.Message}");
-            }
+            Console.WriteLine("--- Search timings (Edition list) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindEditionInList(firstEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindEditionInList(middleEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindEditionInList(lastEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindEditionInList(missingEdition).TotalMilliseconds} ms");
 
-       
-            mag.AddEditors(new Person("Editor", "One", new DateTime(1970, 1, 1)),
-                           new Person("Editor", "Two", new DateTime(1980, 1, 1)));
+            var firstKey = testCollections.Editions.First().Name + "_0";
+            var middleKey = testCollections.Editions.ElementAt(testCollections.Count / 2).Name + "_" + (testCollections.Count / 2);
+            var lastKey = testCollections.Editions.Last().Name + "_" + (testCollections.Count - 1);
+            var missingKey = "NoKey";
 
-            Console.WriteLine("\nAfter adding articles and editors:");
-            Console.WriteLine(mag.ToString());
+            Console.WriteLine("--- Search timings (string list) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindStringInList(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindStringInList(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindStringInList(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindStringInList(missingKey).TotalMilliseconds} ms");
 
-           
-            Console.WriteLine("Magazine.Edition: " + mag.Edition.ToString());
+            Console.WriteLine("--- Search timings (Dictionary Edition) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInEditionDictionary(firstEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInEditionDictionary(middleEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInEditionDictionary(lastEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInEditionDictionary(missingEdition).TotalMilliseconds} ms");
 
-
-            var magCopy = (Magazine)mag.DeepCopy();
-
-            magCopy.AddArticles(new Article(new Person("Copy", "Author", new DateTime(1995, 1, 1)), "Copy Article", 1.1));
-            mag.AddArticles(new Article(new Person("Original", "Author", new DateTime(1999, 1, 1)), "Original Article", 9.9));
-
-            Console.WriteLine("\nOriginal magazine after modification:");
-            Console.WriteLine(mag.ToString());
-            Console.WriteLine("Copy of magazine after modification:");
-            Console.WriteLine(magCopy.ToString());
-
-          
-            Console.WriteLine("\nArticles with rating > 4.0:");
-            foreach (var article in mag.GetArticlesWithRatingGreaterThan(4.0))
-                Console.WriteLine(article);
-
-          
-            Console.WriteLine("\nArticles with title containing 'AI':");
-            foreach (var article in mag.GetArticlesWithTitleContaining("AI"))
-                Console.WriteLine(article);
-
-            Article[] arr1 = new Article[total];
-            Article[,] arr2 = new Article[nRows, nCols];
-
-            int sum = 0;
-            int size = 1;
-            int rows = 0;
-
-            while (sum < total)
-            {
-                sum += Math.Min(size, total - sum);
-                size++;
-                rows++;
-            }
-
-            Article[][] arr3 = new Article[rows][];
-
-            sum = 0;
-            size = 1;
-
-            for (int i = 0; i < rows; i++)
-            {
-                int currentSize = Math.Min(size, total - sum);
-                arr3[i] = new Article[currentSize];
-
-                sum += currentSize;
-                size++;
-            }
-
-            int start, end;
-
-            start = Environment.TickCount;
-            for (int i = 0; i < total; i++)
-                arr1[i] = new Article();
-            end = Environment.TickCount;
-            Console.WriteLine($"1D array initialization time: {end - start}");
-
-            start = Environment.TickCount;
-            for (int i = 0; i < nRows; i++)
-                for (int j = 0; j < nCols; j++)
-                    arr2[i, j] = new Article();
-            end = Environment.TickCount;
-            Console.WriteLine($"2D rectangular array initialization time: {end - start}");
-
-            start = Environment.TickCount;
-            for (int i = 0; i < arr3.Length; i++)
-                {
-                    for (int j = 0; j < arr3[i].Length; j++)
-                    {
-                        arr3[i][j] = new Article();
-                    }
-                }
-            end = Environment.TickCount;
-            Console.WriteLine($"2D jagged array initialization time: {end - start}");
-           
+            Console.WriteLine("--- Search timings (Dictionary string) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInStringDictionary(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInStringDictionary(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInStringDictionary(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInStringDictionary(missingKey).TotalMilliseconds} ms");
         }
     }
 }

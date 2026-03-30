@@ -2,7 +2,7 @@ using System;
 
 namespace Lab_1
 {
-    public class Edition
+    public class Edition : IComparable<Edition>
     {
         protected string _name = null!;
         protected DateTime _issueDate;
@@ -86,6 +86,44 @@ namespace Lab_1
         public override int GetHashCode()
         {
             return HashCode.Combine(Name, IssueDate, Circulation);
+        }
+
+        public int CompareTo(Edition? other)
+        {
+            if (other == null)
+                return 1;
+
+            return string.Compare(Name, other.Name, StringComparison.CurrentCulture);
+        }
+    }
+
+    public class EditionIssueDateComparer : IComparer<Edition>
+    {
+        public int Compare(Edition? x, Edition? y)
+        {
+            if (ReferenceEquals(x, y))
+                return 0;
+            if (x == null)
+                return -1;
+            if (y == null)
+                return 1;
+
+            return DateTime.Compare(x.IssueDate, y.IssueDate);
+        }
+    }
+
+    public class EditionCirculationComparer : IComparer<Edition>
+    {
+        public int Compare(Edition? x, Edition? y)
+        {
+            if (ReferenceEquals(x, y))
+                return 0;
+            if (x == null)
+                return -1;
+            if (y == null)
+                return 1;
+
+            return x.Circulation.CompareTo(y.Circulation);
         }
     }
 }

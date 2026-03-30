@@ -4,22 +4,22 @@ using System.Text;
 
 namespace Lab_1
 {
-    public class Magazine : Edition, IRateAndCopy, IEnumerable
+    public class Magazine : Edition, IRateAndCopy, IEnumerable<Article>
     {
         private Frequency _periodicity;
-        private ArrayList _editors = new();
-        private ArrayList _articles = new();
+        private List<Person> _editors = new();
+        private List<Article> _articles = new();
 
-        public Magazine(string name, Frequency periodicity, DateTime issueDate, int circulation, ArrayList? editors, ArrayList? articles)
+        public Magazine(string name, Frequency periodicity, DateTime issueDate, int circulation, List<Person>? editors, List<Article>? articles)
             : base(name, issueDate, circulation)
         {
             Periodicity = periodicity;
-            Editors = editors ?? new ArrayList();
-            Articles = articles ?? new ArrayList();
+            Editors = editors ?? new List<Person>();
+            Articles = articles ?? new List<Article>();
         }
 
         public Magazine(string name, Frequency periodicity, DateTime issueDate, int circulation)
-            : this(name, periodicity, issueDate, circulation, new ArrayList(), new ArrayList())
+            : this(name, periodicity, issueDate, circulation, new List<Person>(), new List<Article>())
         {
         }
 
@@ -33,16 +33,16 @@ namespace Lab_1
             init => _periodicity = value;
         }
 
-        public ArrayList Editors
+        public List<Person> Editors
         {
-            get => _editors ??= new ArrayList();
-            init => _editors = value ?? new ArrayList();
+            get => _editors ??= new List<Person>();
+            init => _editors = value ?? new List<Person>();
         }
 
-        public ArrayList Articles
+        public List<Article> Articles
         {
-            get => _articles ??= new ArrayList();
-            init => _articles = value ?? new ArrayList();
+            get => _articles ??= new List<Article>();
+            init => _articles = value ?? new List<Article>();
         }
 
         public double AverageRating
@@ -208,34 +208,39 @@ namespace Lab_1
 
         public override object DeepCopy()
         {
-            var editorsCopy = new ArrayList();
+            var editorsCopy = new List<Person>();
             foreach (Person editor in Editors)
             {
-                editorsCopy.Add(editor.DeepCopy());
+                editorsCopy.Add((Person)editor.DeepCopy());
             }
 
-            var articlesCopy = new ArrayList();
+            var articlesCopy = new List<Article>();
             foreach (Article article in Articles)
             {
-                articlesCopy.Add(article.DeepCopy());
+                articlesCopy.Add((Article)article.DeepCopy());
             }
 
             return new Magazine(Name, Periodicity, IssueDate, Circulation, editorsCopy, articlesCopy);
         }
 
-        public IEnumerator GetEnumerator()
+        public IEnumerator<Article> GetEnumerator()
         {
             return new MagazineEnumerator(this);
         }
 
-        public class MagazineEnumerator : IEnumerator
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
         {
-            private readonly ArrayList _list;
+            return GetEnumerator();
+        }
+
+        public class MagazineEnumerator : IEnumerator<Article>
+        {
+            private readonly List<Article> _list;
             private int _position = -1;
 
             public MagazineEnumerator(Magazine magazine)
             {
-                _list = new ArrayList();
+                _list = new List<Article>();
 
                 foreach (Article article in magazine.Articles)
                 {
@@ -244,7 +249,9 @@ namespace Lab_1
                 }
             }
 
-            public object Current => _list[_position]!;
+            public Article Current => _list[_position];
+
+            object System.Collections.IEnumerator.Current => Current;
 
             public bool MoveNext()
             {
@@ -256,6 +263,8 @@ namespace Lab_1
             {
                 _position = -1;
             }
+
+            public void Dispose() { }
         }
 
         public IEnumerable<Article> GetArticlesWithRatingGreaterThan(double rating)
