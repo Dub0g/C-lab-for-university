@@ -77,6 +77,48 @@ namespace Lab_1
             Console.WriteLine($"Last: {testCollections.MeasureFindInEditionDictionary(lastEdition).TotalMilliseconds} ms");
             Console.WriteLine($"Missing: {testCollections.MeasureFindInEditionDictionary(missingEdition).TotalMilliseconds} ms");
 
+            Console.WriteLine("--- Search timings (ImmutableList Edition) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindEditionInImmutableList(firstEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindEditionInImmutableList(middleEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindEditionInImmutableList(lastEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindEditionInImmutableList(missingEdition).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (SortedList Edition) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInEditionSortedList(firstEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInEditionSortedList(middleEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInEditionSortedList(lastEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInEditionSortedList(missingEdition).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (SortedDictionary Edition) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInEditionSortedDictionary(firstEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInEditionSortedDictionary(middleEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInEditionSortedDictionary(lastEdition).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInEditionSortedDictionary(missingEdition).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (string list) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindStringInList(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindStringInList(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindStringInList(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindStringInList(missingKey).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (ImmutableList string) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindStringInImmutableList(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindStringInImmutableList(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindStringInImmutableList(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindStringInImmutableList(missingKey).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (SortedList string) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInStringSortedList(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInStringSortedList(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInStringSortedList(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInStringSortedList(missingKey).TotalMilliseconds} ms");
+
+            Console.WriteLine("--- Search timings (SortedDictionary string) ---");
+            Console.WriteLine($"First: {testCollections.MeasureFindInStringSortedDictionary(firstKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Middle: {testCollections.MeasureFindInStringSortedDictionary(middleKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Last: {testCollections.MeasureFindInStringSortedDictionary(lastKey).TotalMilliseconds} ms");
+            Console.WriteLine($"Missing: {testCollections.MeasureFindInStringSortedDictionary(missingKey).TotalMilliseconds} ms");
+
             Console.WriteLine("--- Search timings (Dictionary string) ---");
             Console.WriteLine($"First: {testCollections.MeasureFindInStringDictionary(firstKey).TotalMilliseconds} ms");
             Console.WriteLine($"Middle: {testCollections.MeasureFindInStringDictionary(middleKey).TotalMilliseconds} ms");
