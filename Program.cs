@@ -124,6 +124,41 @@ namespace Lab_1
             Console.WriteLine($"Middle: {testCollections.MeasureFindInStringDictionary(middleKey).TotalMilliseconds} ms");
             Console.WriteLine($"Last: {testCollections.MeasureFindInStringDictionary(lastKey).TotalMilliseconds} ms");
             Console.WriteLine($"Missing: {testCollections.MeasureFindInStringDictionary(missingKey).TotalMilliseconds} ms");
+
+            Console.WriteLine("=== Event and Listener demo ===");
+            var firstCollection = new MagazineCollection { CollectionName = "FirstCollection" };
+            var secondCollection = new MagazineCollection { CollectionName = "SecondCollection" };
+
+            var listener1 = new Listener();
+            var listener2 = new Listener();
+
+            firstCollection.MagazineAdded += listener1.HandleChange;
+            firstCollection.MagazineReplaced += listener1.HandleChange;
+
+            firstCollection.MagazineAdded += listener2.HandleChange;
+            firstCollection.MagazineReplaced += listener2.HandleChange;
+            secondCollection.MagazineAdded += listener2.HandleChange;
+            secondCollection.MagazineReplaced += listener2.HandleChange;
+
+            firstCollection.AddDefaults();
+            secondCollection.AddMagazines(
+                new Magazine("Urban Life", Frequency.Monthly, DateTime.Today.AddDays(-10), 15000,
+                    new List<Person> { new Person("Nadia", "Horov", new DateTime(1995, 6, 6)) },
+                    new List<Article> { new Article(new Person("Serhiy", "Boyko", new DateTime(1987, 7, 7)), "City Transport", 4.1) }));
+
+            firstCollection.RemoveAt(1);
+            firstCollection.Replace(0, new Magazine("Tech Review", Frequency.Weekly, DateTime.Today, 45000,
+                new List<Person> { new Person("Olena", "Karpova", new DateTime(1983, 8, 8)) },
+                new List<Article> { new Article(new Person("Dmytro", "Hryn", new DateTime(1992, 9, 9)), "Microchips", 4.6) }));
+
+            secondCollection[0] = new Magazine("Nature Focus", Frequency.Monthly, DateTime.Today.AddDays(-5), 22000,
+                new List<Person> { new Person("Oksana", "Pavlenko", new DateTime(1986, 10, 10)) },
+                new List<Article> { new Article(new Person("Maksym", "Lysenko", new DateTime(1991, 11, 11)), "Wildlife", 4.8) });
+
+            Console.WriteLine("--- Listener 1 recorded changes ---");
+            Console.WriteLine(listener1);
+            Console.WriteLine("--- Listener 2 recorded changes ---");
+            Console.WriteLine(listener2);
         }
     }
 }
