@@ -1,9 +1,15 @@
 using System;
 using System.Collections;
+using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Lab_1
 {
+    [JsonConverter(typeof(Magazine.MagazineJsonConverter))]
     public class Magazine : Edition, IRateAndCopy, IEnumerable<Article>
     {
         private Frequency _periodicity;
@@ -208,19 +214,132 @@ namespace Lab_1
 
         public override object DeepCopy()
         {
-            var editorsCopy = new List<Person>();
-            foreach (Person editor in Editors)
+            var options = new JsonSerializerOptions
             {
-                editorsCopy.Add((Person)editor.DeepCopy());
+                WriteIndented = false,
+                PropertyNameCaseInsensitive = true
+            };
+
+            using var memoryStream = new MemoryStream();
+            JsonSerializer.Serialize(memoryStream, this, options);
+            memoryStream.Position = 0;
+
+            Magazine? copy = JsonSerializer.Deserialize<Magazine>(memoryStream, options);
+            return copy ?? throw new InvalidOperationException("Deep copy failed.");
+        }
+
+        public bool Save(string filename)
+        {
+            if (string.IsNullOrWhiteSpace(filename))
+                return false;
+
+            try
+            {
+                var options = new JsonSerializerOptions { WriteIndented = true };
+                using FileStream stream = new(filename, FileMode.Create, FileAccess.Write, FileShare.None);
+                JsonSerializer.Serialize(stream, this, options);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public bool Load(string filename)
+        {
+            if (string.IsNullOrWhiteSpace(filename) || !File.Exists(filename))
+                return false;
+
+            try
+            {
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                using FileStream stream = new(filename, FileMode.Open, FileAccess.Read, FileShare.Read);
+                Magazine? loaded = JsonSerializer.Deserialize<Magazine>(stream, options);
+                if (loaded == null)
+                    return false;
+
+                CopyFrom(loaded);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool Save(string filename, Magazine? magazine)
+        {
+            if (magazine == null)
+                return false;
+
+            return magazine.Save(filename);
+        }
+
+        public static bool Load(string filename, Magazine? magazine)
+        {
+            if (magazine == null)
+                return false;
+
+            return magazine.Load(filename);
+        }
+
+        public bool AddFromConsole()
+        {
+            Console.WriteLine("Введіть дані статті у форматі: Назва, Ім'я автора, Прізвище автора, Дата народження автора(yyyy-MM-dd), Рейтинг ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+
+            string[] parts = input.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 5)
+            {
+                Console.WriteLine("Невірний формат. Очікується 5 значень, розділених комами.");
+                return false;
             }
 
-            var articlesCopy = new List<Article>();
-            foreach (Article article in Articles)
+            try
             {
-                articlesCopy.Add((Article)article.DeepCopy());
-            }
+                string title = parts[0];
+                string authorName = parts[1];
+                string authorSurname = parts[2];
+                if (!DateTime.TryParseExact(parts[3], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime birthDate))
+                {
+                    Console.WriteLine("Невірна дата народження автора. Використовуйте формат yyyy-MM-dd.");
+                    return false;
+                }
 
-            return new Magazine(Name, Periodicity, IssueDate, Circulation, editorsCopy, articlesCopy);
+                string ratingText = parts[4].Replace(',', '.');
+                if (!double.TryParse(ratingText, NumberStyles.Float, CultureInfo.InvariantCulture, out double rating))
+                {
+                    Console.WriteLine("Невірний рейтинг. Використовуйте десяткову крапку або кому.");
+                    return false;
+                }
+
+                var article = new Article(new Person(authorName, authorSurname, birthDate), title, rating);
+                Articles.Add(article);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Помилка обробки даних: {ex.Message}");
+                return false;
+            }
+        }
+
+        private void CopyFrom(Magazine other)
+        {
+            _name = other.Name;
+            _issueDate = other.IssueDate;
+            _circulation = other.Circulation;
+            _periodicity = other.Periodicity;
+            _editors = new List<Person>();
+            foreach (var editor in other.Editors)
+                _editors.Add((Person)editor.DeepCopy());
+
+            _articles = new List<Article>();
+            foreach (var article in other.Articles)
+                _articles.Add((Article)article.DeepCopy());
         }
 
         public IEnumerator<Article> GetEnumerator()
@@ -316,6 +435,41 @@ namespace Lab_1
 
                 if (!hasArticle)
                     yield return editor;
+            }
+        }
+
+        public class MagazineJsonConverter : JsonConverter<Magazine>
+        {
+            public override Magazine? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            {
+                using JsonDocument document = JsonDocument.ParseValue(ref reader);
+                JsonElement root = document.RootElement;
+
+                string name = root.GetProperty("Name").GetString() ?? string.Empty;
+                Frequency periodicity = Enum.TryParse(root.GetProperty("Periodicity").GetString(), out Frequency result)
+                    ? result
+                    : Frequency.Weekly;
+                DateTime issueDate = root.GetProperty("IssueDate").GetDateTime();
+                int circulation = root.GetProperty("Circulation").GetInt32();
+
+                var editors = JsonSerializer.Deserialize<List<Person>>(root.GetProperty("Editors").GetRawText(), options) ?? new List<Person>();
+                var articles = JsonSerializer.Deserialize<List<Article>>(root.GetProperty("Articles").GetRawText(), options) ?? new List<Article>();
+
+                return new Magazine(name, periodicity, issueDate, circulation, editors, articles);
+            }
+
+            public override void Write(Utf8JsonWriter writer, Magazine value, JsonSerializerOptions options)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("Name", value.Name);
+                writer.WriteString("Periodicity", value.Periodicity.ToString());
+                writer.WriteString("IssueDate", value.IssueDate);
+                writer.WriteNumber("Circulation", value.Circulation);
+                writer.WritePropertyName("Editors");
+                JsonSerializer.Serialize(writer, value.Editors, options);
+                writer.WritePropertyName("Articles");
+                JsonSerializer.Serialize(writer, value.Articles, options);
+                writer.WriteEndObject();
             }
         }
     }
