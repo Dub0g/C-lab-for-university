@@ -1,10 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "fZmhSksNWjI=",
+  "dgSpecHash": "jd3qLM2CQG0=",
   "success": true,
   "projectFilePath": "D:\\Проекти на C#\\Платформи корпоративних інформаційних систем\\Lab_1\\Lab_1.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Bohdan\\.nuget\\packages\\system.collections.immutable\\8.0.0\\system.collections.immutable.8.0.0.nupkg.sha512"
+    "C:\\Users\\Bohdan\\.nuget\\packages\\system.collections.immutable\\8.0.0\\system.collections.immutable.8.0.0.nupkg.sha512",
+    "C:\\Users\\Bohdan\\.nuget\\packages\\system.threading.tasks.dataflow\\8.0.0\\system.threading.tasks.dataflow.8.0.0.nupkg.sha512"
   ],
   "logs": [
     {
@@ -15,6 +16,18 @@
       "warningLevel": 1,
       "filePath": "D:\\Проекти на C#\\Платформи корпоративних інформаційних систем\\Lab_1\\Lab_1.csproj",
       "libraryId": "System.Collections.Immutable",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1510",
+      "level": "Warning",
+      "message": "PackageReference System.Threading.Tasks.Dataflow will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.",
+      "projectPath": "D:\\Проекти на C#\\Платформи корпоративних інформаційних систем\\Lab_1\\Lab_1.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Проекти на C#\\Платформи корпоративних інформаційних систем\\Lab_1\\Lab_1.csproj",
+      "libraryId": "System.Threading.Tasks.Dataflow",
       "targetGraphs": [
         "net10.0"
       ]

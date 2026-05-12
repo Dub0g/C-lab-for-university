@@ -53,6 +53,10 @@
             "System.Collections.Immutable": {
               "target": "Package",
               "version": "[8.0.0, )"
+            },
+            "System.Threading.Tasks.Dataflow": {
+              "target": "Package",
+              "version": "[8.0.0, )"
             }
           },
           "imports": [

@@ -1,66 +1,146 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 
 namespace Lab_1
 {
     class Program
     {
-        static void Main()
+        static async Task Main()
         {
-            RunMagazineDemo();
+            if (DateTime.Today.DayOfWeek == DayOfWeek.Sunday)
+            {
+                Console.WriteLine("Сьогодні неділя. Консольне завдання не працює у неділю.");
+                return;
+            }
+
+            await RunDirectorySizeDemoAsync();
         }
 
-        private static void RunMagazineDemo()
+        private static async Task RunDirectorySizeDemoAsync()
         {
-            Console.WriteLine("=== Magazine console demo ===");
+            Console.WriteLine("=== Dataflow: підрахунок розміру каталогу (Варіант 2) ===");
+            Console.WriteLine("Введіть шлях до каталогу для обробки або Q для виходу.");
 
-            var magazine = new Magazine("Platform Review", Frequency.Monthly, DateTime.Today, 42000,
-                new List<Person> { new Person("Ivan", "Petrov", new DateTime(1985, 7, 12)) },
-                new List<Article> { new Article(new Person("Olena", "Shevchenko", new DateTime(1990, 2, 18)), "Platform Architecture", 4.7) });
-
-            Console.WriteLine("--- Original magazine ---");
-            Console.WriteLine(magazine);
-
-            var magazineCopy = (Magazine)magazine.DeepCopy();
-            Console.WriteLine("--- Deep copy of magazine ---");
-            Console.WriteLine(magazineCopy);
-
-            Console.Write("Введіть ім'я файлу (або натисніть Enter для використання файлу за замовчуванням): ");
-            string filename = Console.ReadLine() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(filename))
+            while (true)
             {
-                filename = "data.json";
+                Console.Write("Шлях до каталогу: ");
+                string? input = Console.ReadLine();
+                if (input == null)
+                    break;
+
+                string trimmed = input.Trim();
+                if (string.Equals(trimmed, "Q", StringComparison.CurrentCultureIgnoreCase))
+                    break;
+
+                if (trimmed.Length == 0)
+                {
+                    Console.WriteLine("Будь ласка, введіть шлях або Q для виходу.");
+                    continue;
+                }
+
+                if (!Directory.Exists(trimmed))
+                {
+                    Console.WriteLine("Каталог не знайдено. Спробуйте ще раз.");
+                    continue;
+                }
+
+                Console.WriteLine();
+                await ComputeDirectorySizeAsync(trimmed);
+                Console.WriteLine();
             }
-            else
+        }
+
+        private static async Task ComputeDirectorySizeAsync(string rootPath)
+        {
+            Console.WriteLine($"Починаю обробку каталогу: {rootPath}");
+
+            long totalSize = 0;
+            int totalDirectories = 0;
+            int totalFiles = 0;
+            int pendingDirectories = 1;
+            var completionSource = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            ActionBlock<string>? directoryBlock = null;
+            directoryBlock = new ActionBlock<string>(dirPath =>
             {
-                filename = Path.ChangeExtension(filename, ".json");
-            }
+                Console.WriteLine($"Обробляється: {dirPath}");
 
-            if (!File.Exists(filename))
+                string[] files;
+                string[] subdirs;
+
+                try
+                {
+                    files = Directory.GetFiles(dirPath);
+                    subdirs = Directory.GetDirectories(dirPath);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"  Не вдалося прочитати каталог: {ex.Message}");
+                    if (Interlocked.Decrement(ref pendingDirectories) == 0)
+                        completionSource.TrySetResult(true);
+                    return;
+                }
+
+                long directorySize = 0;
+                int filesCount = 0;
+
+                foreach (string filePath in files)
+                {
+                    try
+                    {
+                        var fileInfo = new FileInfo(filePath);
+                        directorySize += fileInfo.Length;
+                        filesCount++;
+                        Interlocked.Increment(ref totalFiles);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"  Помилка при читанні файлу {filePath}: {ex.Message}");
+                    }
+                }
+
+                Interlocked.Add(ref totalSize, directorySize);
+                Interlocked.Increment(ref totalDirectories);
+
+                Console.WriteLine($"  Файлів: {filesCount}, Розмір: {directorySize} байт, Підкаталогів: {subdirs.Length}");
+
+                foreach (string subdir in subdirs)
+                {
+                    Interlocked.Increment(ref pendingDirectories);
+                    bool posted = directoryBlock!.Post(subdir);
+                    if (!posted)
+                    {
+                        Console.WriteLine($"  Помилка: не вдалося поставити {subdir} в чергу обробки.");
+                        if (Interlocked.Decrement(ref pendingDirectories) == 0)
+                            completionSource.TrySetResult(true);
+                    }
+                }
+
+                if (Interlocked.Decrement(ref pendingDirectories) == 0)
+                {
+                    completionSource.TrySetResult(true);
+                }
+            }, new ExecutionDataflowBlockOptions
             {
-                Console.WriteLine($"Файл не існує. Створюю новий файл {filename}...");
-                magazine.Save(filename);
-            }
-            else
-            {
-                Console.WriteLine($"Файл існує. Завантажую дані з файлу {filename}...");
-                magazine.Load(filename);
-            }
+                MaxDegreeOfParallelism = Math.Max(Environment.ProcessorCount, 2),
+                EnsureOrdered = false
+            });
 
-            Console.WriteLine("--- Magazine after file operation ---");
-            Console.WriteLine(magazine);
+            directoryBlock.Post(rootPath);
 
-            Console.WriteLine("--- AddFromConsole() then Save(filename) ---");
-            magazine.AddFromConsole();
-            magazine.Save(filename);
-            Console.WriteLine(magazine);
+            await completionSource.Task;
+            directoryBlock.Complete();
+            await directoryBlock.Completion;
 
-            Console.WriteLine("--- Static Load(filename, magazine), AddFromConsole(), Save(filename, magazine) ---");
-            Magazine.Load(filename, magazine);
-            magazine.AddFromConsole();
-            Magazine.Save(filename, magazine);
-            Console.WriteLine(magazine);
+            Console.WriteLine();
+            Console.WriteLine($"Підсумок для каталогу: {rootPath}");
+            Console.WriteLine($"  Загальний розмір: {totalSize} байт");
+            Console.WriteLine($"  Каталогів оброблено: {totalDirectories}");
+            Console.WriteLine($"  Файлів оброблено: {totalFiles}");
         }
     }
 }
